@@ -5,7 +5,7 @@ import { CheckoutForm } from "@/components/checkout-form";
 import { PRODUCT_IMAGE, PRODUCT_NAME, SHIPPING_COST, STORE_NAME, formatBRL, getPackage, parsePackageId } from "@/lib/product";
 
 export const Route = createFileRoute("/checkout")({
-  validateSearch: (search: Record<string, unknown>) => ({ pacote: parsePackageId(search.pacote) }),
+  validateSearch: (search: Record<string, unknown>) => ({ pacote: parsePackageId(search["pacote"]) }),
   head: () => ({
     meta: [
       { title: "Finalizar compra | Bela Cosméticos" },

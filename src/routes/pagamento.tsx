@@ -4,7 +4,7 @@ import { ArrowLeft, Check, Info, QrCode, Store } from "lucide-react";
 import { PRODUCT_NAME, SHIPPING_COST, STORE_NAME, formatBRL, getPackage, parsePackageId } from "@/lib/product";
 
 export const Route = createFileRoute("/pagamento")({
-  validateSearch: (search: Record<string, unknown>) => ({ pacote: parsePackageId(search.pacote) }),
+  validateSearch: (search: Record<string, unknown>) => ({ pacote: parsePackageId(search["pacote"]) }),
   head: () => ({
     meta: [
       { title: "Pagamento Pix demonstrativo | Bela Cosméticos" },

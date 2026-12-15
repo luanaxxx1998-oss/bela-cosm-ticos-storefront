@@ -82,7 +82,22 @@ export function getPackage(id: PackageId): PackageOption {
 }
 
 export function parsePackageId(value: unknown): PackageId {
-  return value === "3" || value === "6" ? value : "1";
+  if (value === "3" || value === 3) return "3";
+  if (value === "6" || value === 6) return "6";
+  return "1";
+}
+
+export function parseQuantity(value: unknown): number {
+  const parsed = typeof value === "number" || (typeof value === "string" && value.trim() !== "") ? Number(value) : NaN;
+  return Number.isSafeInteger(parsed) && parsed >= 1 ? parsed : 1;
+}
+
+export function getOrderTotal(packageId: PackageId, quantity: unknown): number {
+  return getPackage(packageId).price * parseQuantity(quantity);
+}
+
+export function getTotalUnits(packageId: PackageId, quantity: unknown): number {
+  return getPackage(packageId).units * parseQuantity(quantity);
 }
 
 export function formatBRL(value: number): string {

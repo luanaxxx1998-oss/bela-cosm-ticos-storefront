@@ -3,7 +3,7 @@ import { ChevronRight, CreditCard, Leaf, PackageCheck, ShieldCheck, ShoppingBag,
 import { useState } from "react";
 import { toast } from "sonner";
 
-import { BuySheet, CartSheet, Sheet } from "@/components/commerce-sheets";
+import { BuySheet, CartSheet, Sheet, type CartItem } from "@/components/commerce-sheets";
 import { ProductGallery } from "@/components/product-gallery";
 import {
   PRODUCT_DESCRIPTION,
@@ -12,10 +12,21 @@ import {
   STORE_NAME,
   formatBRL,
   getPackage,
+  parsePackageId,
+  parseQuantity,
   type PackageId,
 } from "@/lib/product";
 
+type ProductSearch = {
+  pacote?: PackageId;
+  quantidade?: number;
+};
+
 export const Route = createFileRoute("/")({
+  validateSearch: (search: Record<string, unknown>): ProductSearch => ({
+    ...(search["pacote"] === undefined ? {} : { pacote: parsePackageId(search["pacote"]) }),
+    ...(search["quantidade"] === undefined ? {} : { quantidade: parseQuantity(search["quantidade"]) }),
+  }),
   head: () => ({
     meta: [
       { title: "Hidrabene FPS 70 | Bela Cosméticos" },
@@ -46,14 +57,19 @@ export const Route = createFileRoute("/")({
 });
 
 type ActiveSheet = "buy" | "cart" | "delivery" | null;
+type ProductSection = "visao-geral" | "avaliacoes" | "descricao";
 
 function ProductPage() {
-  const [selected, setSelected] = useState<PackageId>("1");
-  const [cartPackage, setCartPackage] = useState<PackageId | null>(null);
+  const search = Route.useSearch();
+  const [selected, setSelected] = useState<PackageId>(search.pacote ?? "1");
+  const [quantity, setQuantity] = useState(search.quantidade ?? 1);
+  const [cartItem, setCartItem] = useState<CartItem | null>(null);
   const [activeSheet, setActiveSheet] = useState<ActiveSheet>(null);
   const [showAllReviews, setShowAllReviews] = useState(false);
   const [showFullDescription, setShowFullDescription] = useState(false);
+  const [activeSection, setActiveSection] = useState<ProductSection>("visao-geral");
   const option = getPackage(selected);
+  const cartCount = cartItem?.quantity ?? 0;
 
   function handleBack() {
     if (window.history.length > 1) window.history.back();
@@ -75,17 +91,40 @@ function ProductPage() {
   }
 
   function addToCart() {
-    setCartPackage(selected);
+    setCartItem({ packageId: selected, quantity });
     setActiveSheet(null);
     toast.success(`${option.label} adicionada${option.units > 1 ? "s" : ""} ao carrinho`);
+  }
+
+  function scrollToSection(id: ProductSection) {
+    setActiveSection(id);
+    document.getElementById(id)?.scrollIntoView({ behavior: "smooth" });
   }
 
   return (
     <div className="mx-auto min-h-screen max-w-[480px] bg-page-shell pb-24 shadow-page">
       <main>
-        <ProductGallery cartCount={cartPackage ? 1 : 0} onBack={handleBack} onShare={handleShare} onCart={() => setActiveSheet("cart")} />
+        <ProductGallery cartCount={cartCount} onBack={handleBack} onShare={handleShare} onCart={() => setActiveSheet("cart")} />
 
-        <section className="bg-background px-4 pb-4 pt-3">
+        <nav className="sticky top-0 z-20 grid h-12 grid-cols-3 border-b bg-background" aria-label="Seções do produto">
+          {([
+            ["visao-geral", "Visão geral"],
+            ["avaliacoes", "Avaliações"],
+            ["descricao", "Descrição"],
+          ] as const).map(([id, label]) => (
+            <button
+              key={id}
+              type="button"
+              onClick={() => scrollToSection(id)}
+              className={`relative text-sm ${activeSection === id ? "font-semibold text-foreground after:absolute after:inset-x-7 after:bottom-0 after:h-0.5 after:bg-foreground" : "font-medium text-muted-foreground"}`}
+              aria-current={activeSection === id ? "location" : undefined}
+            >
+              {label}
+            </button>
+          ))}
+        </nav>
+
+        <section id="visao-geral" className="scroll-mt-14 bg-background px-4 pb-4 pt-3">
           <div className="flex flex-wrap items-end gap-x-2 gap-y-1">
             <p className="text-[28px] font-semibold leading-8 tracking-tight text-primary">{formatBRL(option.price)}</p>
             {option.units > 1 && <span className="pb-0.5 text-xs text-muted-foreground">{option.label}</span>}
@@ -137,7 +176,7 @@ function ProductPage() {
           </div>
         </section>
 
-        <section id="avaliacoes" className="mt-2 scroll-mt-4 bg-background px-4 py-4">
+        <section id="avaliacoes" className="mt-2 scroll-mt-14 bg-background px-4 py-4">
           <div className="flex items-center justify-between">
             <h2 className="text-base font-semibold">Avaliações dos clientes</h2>
             <span className="flex items-center gap-1 text-sm font-semibold"><Star className="size-4 fill-star text-star" />4,8</span>
@@ -162,7 +201,7 @@ function ProductPage() {
           </button>
         </section>
 
-        <section className="mt-2 bg-background px-4 py-4">
+        <section id="descricao" className="mt-2 scroll-mt-14 bg-background px-4 py-4">
           <h2 className="text-base font-semibold">Descrição do produto</h2>
           <p className={`mt-3 text-sm leading-6 text-foreground ${showFullDescription ? "" : "line-clamp-4"}`}>{PRODUCT_DESCRIPTION}</p>
           {showFullDescription && (
@@ -206,27 +245,40 @@ function ProductPage() {
 
       <nav className="fixed inset-x-0 bottom-0 z-30 mx-auto max-w-[480px] border-t bg-background safe-bottom" aria-label="Ações de compra">
         <div className="flex h-16 items-center gap-2 px-3">
-          <button type="button" onClick={() => document.getElementById("loja")?.scrollIntoView({ behavior: "smooth" })} className="flex w-14 flex-col items-center gap-1 text-[10px] text-foreground">
+          <button type="button" onClick={() => document.getElementById("loja")?.scrollIntoView({ behavior: "smooth" })} className="flex w-11 shrink-0 flex-col items-center gap-1 text-[10px] text-foreground">
             <Store className="size-5" /><span>Loja</span>
           </button>
-          <button type="button" onClick={() => setActiveSheet("cart")} className="relative flex w-14 flex-col items-center gap-1 text-[10px] text-foreground">
+          <button type="button" onClick={() => setActiveSheet("cart")} className="relative flex w-11 shrink-0 flex-col items-center gap-1 text-[10px] text-foreground">
             <ShoppingBag className="size-5" /><span>Carrinho</span>
-            {cartPackage && <span className="absolute right-1 top-0 flex size-4 items-center justify-center rounded-full bg-primary text-[10px] font-bold text-primary-foreground">1</span>}
+            {cartItem && <span className="absolute right-0 top-0 flex min-w-4 items-center justify-center rounded-full bg-primary px-1 text-[10px] font-bold leading-4 text-primary-foreground">{cartCount}</span>}
           </button>
-          <button type="button" onClick={() => setActiveSheet("buy")} className="ml-auto h-11 min-w-0 flex-1 rounded-full bg-primary px-5 text-sm font-semibold text-primary-foreground">
+          <button type="button" onClick={addToCart} className="ml-auto h-11 min-w-0 flex-1 rounded-full border border-primary px-2 text-xs font-semibold text-primary">
+            Adicionar
+          </button>
+          <button type="button" onClick={() => setActiveSheet("buy")} className="h-11 min-w-0 flex-[1.35] rounded-full bg-primary px-3 text-xs font-semibold text-primary-foreground">
             Comprar agora
           </button>
         </div>
       </nav>
 
-      {activeSheet === "buy" && <BuySheet selected={selected} onSelect={setSelected} onClose={() => setActiveSheet(null)} onAddToCart={addToCart} />}
+      {activeSheet === "buy" && (
+        <BuySheet
+          selected={selected}
+          quantity={quantity}
+          onSelect={setSelected}
+          onQuantityChange={setQuantity}
+          onClose={() => setActiveSheet(null)}
+          onAddToCart={addToCart}
+        />
+      )}
       {activeSheet === "cart" && (
         <CartSheet
-          cartPackage={cartPackage}
+          cartItem={cartItem}
           onClose={() => setActiveSheet(null)}
           onChoose={() => setActiveSheet("buy")}
+          onQuantityChange={(nextQuantity) => setCartItem((current) => current ? { ...current, quantity: nextQuantity } : current)}
           onRemove={() => {
-            setCartPackage(null);
+            setCartItem(null);
             toast.success("Produto removido do carrinho");
           }}
         />

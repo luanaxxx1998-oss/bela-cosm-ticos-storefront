@@ -20,7 +20,7 @@ const checkoutSchema = z.object({
 
 type CheckoutValues = z.infer<typeof checkoutSchema>;
 
-export function CheckoutForm({ packageId }: { packageId: PackageId }) {
+export function CheckoutForm({ packageId, quantity }: { packageId: PackageId; quantity: number }) {
   const navigate = useNavigate();
   const {
     register,
@@ -43,8 +43,8 @@ export function CheckoutForm({ packageId }: { packageId: PackageId }) {
   });
 
   function onSubmit(values: CheckoutValues) {
-    sessionStorage.setItem("bela-checkout-demo", JSON.stringify({ ...values, packageId }));
-    void navigate({ to: "/pagamento", search: { pacote: packageId } });
+    sessionStorage.setItem("bela-checkout-demo", JSON.stringify({ ...values, packageId, quantity }));
+    void navigate({ to: "/pagamento", search: { pacote: packageId, quantidade: quantity } });
   }
 
   const inputClass = "mt-1.5 h-12 w-full rounded-lg border border-input bg-background px-3 text-[16px] text-foreground outline-none transition-colors placeholder:text-muted-foreground/70 focus:border-ring focus:ring-2 focus:ring-ring/20";

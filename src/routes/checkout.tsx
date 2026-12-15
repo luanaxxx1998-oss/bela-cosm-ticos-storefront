@@ -2,10 +2,13 @@ import { Link, createFileRoute } from "@tanstack/react-router";
 import { ArrowLeft, Check, Info, LockKeyhole, QrCode, Truck } from "lucide-react";
 
 import { CheckoutForm } from "@/components/checkout-form";
-import { PRODUCT_IMAGE, PRODUCT_NAME, SHIPPING_COST, STORE_NAME, formatBRL, getPackage, parsePackageId } from "@/lib/product";
+import { PRODUCT_IMAGE, PRODUCT_NAME, STORE_NAME, formatBRL, getOrderTotal, getPackage, getTotalUnits, parsePackageId, parseQuantity } from "@/lib/product";
 
 export const Route = createFileRoute("/checkout")({
-  validateSearch: (search: Record<string, unknown>) => ({ pacote: parsePackageId(search["pacote"]) }),
+  validateSearch: (search: Record<string, unknown>) => ({
+    pacote: parsePackageId(search["pacote"]),
+    quantidade: parseQuantity(search["quantidade"]),
+  }),
   head: () => ({
     meta: [
       { title: "Finalizar compra | Bela Cosméticos" },
@@ -20,14 +23,14 @@ export const Route = createFileRoute("/checkout")({
 });
 
 function CheckoutPage() {
-  const { pacote } = Route.useSearch();
+  const { pacote, quantidade } = Route.useSearch();
   const option = getPackage(pacote);
-  const total = option.price + SHIPPING_COST;
+  const total = getOrderTotal(pacote, quantidade);
 
   return (
     <div className="mx-auto min-h-screen max-w-[480px] bg-page-shell pb-28 shadow-page">
       <header className="sticky top-0 z-30 flex h-14 items-center border-b bg-background px-2 pt-[env(safe-area-inset-top)]">
-        <Link to="/" className="flex size-10 items-center justify-center" aria-label="Voltar para o produto"><ArrowLeft className="size-5" /></Link>
+        <Link to="/" search={{ pacote, quantidade }} className="flex size-10 items-center justify-center" aria-label="Voltar para o produto"><ArrowLeft className="size-5" /></Link>
         <h1 className="flex-1 text-center text-base font-semibold">Finalizar compra</h1>
         <span className="flex size-10 items-center justify-center text-success" aria-label="Ambiente seguro"><LockKeyhole className="size-4" /></span>
       </header>
@@ -36,24 +39,24 @@ function CheckoutPage() {
         <section className="rounded-xl bg-background p-4">
           <div className="mb-3 flex items-center justify-between">
             <h2 className="text-base font-semibold">Resumo do pedido</h2>
-            <Link to="/" className="text-xs font-medium text-primary">Alterar</Link>
+            <Link to="/" search={{ pacote, quantidade }} className="text-xs font-medium text-primary">Alterar</Link>
           </div>
           <div className="flex gap-3">
             <img src={PRODUCT_IMAGE} alt="" className="size-20 rounded-lg border object-cover" />
             <div className="min-w-0 flex-1">
               <p className="line-clamp-2 text-sm font-medium leading-5">{PRODUCT_NAME}</p>
-              <p className="mt-1 text-xs text-muted-foreground">{option.label}</p>
-              <div className="mt-2 flex items-center justify-between"><span className="text-xs text-muted-foreground">Vendido por {STORE_NAME}</span><span className="text-sm font-semibold">{formatBRL(option.price)}</span></div>
+              <p className="mt-1 text-xs text-muted-foreground">{option.label} · {quantidade} {quantidade === 1 ? "pacote" : "pacotes"}</p>
+              <div className="mt-2 flex items-center justify-between gap-2"><span className="text-xs text-muted-foreground">Vendido por {STORE_NAME}</span><span className="shrink-0 text-sm font-semibold">{formatBRL(total)}</span></div>
             </div>
           </div>
           <div className="mt-4 space-y-2 border-t pt-3 text-sm">
-            <div className="flex justify-between"><span className="text-muted-foreground">Subtotal</span><span>{formatBRL(option.price)}</span></div>
+            <div className="flex justify-between"><span className="text-muted-foreground">Subtotal · {getTotalUnits(pacote, quantidade)} unidades</span><span>{formatBRL(total)}</span></div>
             <div className="flex justify-between"><span className="flex items-center gap-1.5 text-muted-foreground"><Truck className="size-4" />Entrega</span><span className="font-medium text-success">Grátis</span></div>
             <div className="flex justify-between border-t pt-3 text-base font-semibold"><span>Total</span><span>{formatBRL(total)}</span></div>
           </div>
         </section>
 
-        <CheckoutForm packageId={pacote} />
+        <CheckoutForm packageId={pacote} quantity={quantidade} />
 
         <section className="rounded-xl bg-background p-4">
           <h2 className="text-base font-semibold">Forma de pagamento</h2>

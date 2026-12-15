@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { PACKAGES, SHIPPING_COST, getPackage, packageSavings } from "@/lib/product";
+import { PACKAGES, SHIPPING_COST, getOrderTotal, getPackage, getTotalUnits, packageSavings, parsePackageId, parseQuantity } from "@/lib/product";
 
 describe("Regras de preço da Bela Cosméticos", () => {
   it("cobra R$ 22,90 por uma unidade", () => {
@@ -28,5 +28,25 @@ describe("Regras de preço da Bela Cosméticos", () => {
   it("calcula a economia dos pacotes a partir do preço unitário", () => {
     expect(packageSavings(getPackage("3"))).toBeCloseTo(20.8);
     expect(packageSavings(getPackage("6"))).toBeCloseTo(63.5);
+  });
+
+  it("multiplica o pacote de três unidades pela quantidade escolhida", () => {
+    expect(getOrderTotal("3", 2)).toBeCloseTo(95.8);
+    expect(getTotalUnits("3", 2)).toBe(6);
+  });
+
+  it("mantém o pacote escolhido em links com valores numéricos ou textuais", () => {
+    expect(parsePackageId(3)).toBe("3");
+    expect(parsePackageId("3")).toBe("3");
+    expect(parsePackageId(6)).toBe("6");
+    expect(parsePackageId("6")).toBe("6");
+    expect(parsePackageId("inexistente")).toBe("1");
+  });
+
+  it("usa um pacote quando a quantidade informada é inválida", () => {
+    expect(parseQuantity(0)).toBe(1);
+    expect(parseQuantity("abc")).toBe(1);
+    expect(parseQuantity(1.5)).toBe(1);
+    expect(parseQuantity("3")).toBe(3);
   });
 });

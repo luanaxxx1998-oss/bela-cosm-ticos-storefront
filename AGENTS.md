@@ -28,3 +28,8 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Storefront architecture
+- Keep storefront editorial layout rules scoped in src/styles.css with semantic color/font tokens so checkout and commerce overlays share the brand without changing order logic.
+- Preserve package/quantity calculations in src/lib/product.ts and the existing route search contracts so visual revisions cannot change prices or checkout totals.
+- ProductGallery presents existing media in an editorial order without mutating the catalog, keeping reserved image dimensions and user-controlled video playback.

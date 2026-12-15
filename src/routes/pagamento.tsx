@@ -27,7 +27,7 @@ function PaymentPage() {
   const total = getOrderTotal(pacote, quantidade);
 
   return (
-    <div className="mx-auto min-h-screen max-w-[480px] bg-background shadow-page">
+    <div className="payment-shell mx-auto min-h-screen bg-background shadow-page">
       <header className="flex h-14 items-center border-b px-2 pt-[env(safe-area-inset-top)]">
         <Link to="/checkout" search={{ pacote, quantidade }} className="flex size-10 items-center justify-center" aria-label="Voltar para o checkout"><ArrowLeft className="size-5" /></Link>
         <h1 className="flex-1 text-center text-base font-semibold">Pagamento Pix</h1>

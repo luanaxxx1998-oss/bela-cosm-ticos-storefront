@@ -28,14 +28,14 @@ function CheckoutPage() {
   const total = getOrderTotal(pacote, quantidade);
 
   return (
-    <div className="mx-auto min-h-screen max-w-[480px] bg-page-shell pb-28 shadow-page">
-      <header className="sticky top-0 z-30 flex h-14 items-center border-b bg-background px-2 pt-[env(safe-area-inset-top)]">
+    <div className="checkout-shell mx-auto min-h-screen bg-page-shell pb-28 shadow-page">
+      <header className="checkout-header sticky top-0 z-30 flex h-14 items-center border-b bg-background px-2 pt-[env(safe-area-inset-top)]">
         <Link to="/" search={{ pacote, quantidade }} className="flex size-10 items-center justify-center" aria-label="Voltar para o produto"><ArrowLeft className="size-5" /></Link>
         <h1 className="flex-1 text-center text-base font-semibold">Finalizar compra</h1>
         <span className="flex size-10 items-center justify-center text-success" aria-label="Ambiente seguro"><LockKeyhole className="size-4" /></span>
       </header>
 
-      <main className="space-y-3 p-3">
+      <main className="checkout-layout">
         <section className="rounded-xl bg-background p-4">
           <div className="mb-3 flex items-center justify-between">
             <h2 className="text-base font-semibold">Resumo do pedido</h2>
@@ -72,7 +72,7 @@ function CheckoutPage() {
         </section>
       </main>
 
-      <div className="fixed inset-x-0 bottom-0 z-30 mx-auto max-w-[480px] border-t bg-background px-4 pt-3 safe-bottom">
+      <div className="checkout-continue fixed inset-x-0 bottom-0 z-30 mx-auto border-t bg-background px-4 pt-3 safe-bottom">
         <button type="submit" form="checkout-form" className="h-12 w-full rounded-full bg-primary text-sm font-semibold text-primary-foreground">
           Continuar para o Pix · {formatBRL(total)}
         </button>

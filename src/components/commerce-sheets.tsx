@@ -35,9 +35,9 @@ export function Sheet({ title, onClose, children }: SheetProps) {
   }, [onClose]);
 
   return (
-    <div className="fixed inset-0 z-50 flex items-end justify-center" role="dialog" aria-modal="true" aria-label={title}>
+    <div className="commerce-overlay fixed inset-0 z-50 flex items-end justify-center" role="dialog" aria-modal="true" aria-label={title}>
       <button type="button" className="absolute inset-0 animate-fade-in bg-overlay" onClick={onClose} aria-label="Fechar janela" />
-      <div className="relative max-h-[88dvh] w-full max-w-[480px] animate-sheet-up overflow-y-auto rounded-t-2xl bg-background pb-[max(1rem,env(safe-area-inset-bottom))] shadow-sheet">
+      <div className="commerce-sheet relative max-h-[88dvh] w-full max-w-[480px] animate-sheet-up overflow-y-auto rounded-t-2xl bg-background pb-[max(1rem,env(safe-area-inset-bottom))] shadow-sheet">
         <div className="sticky top-0 z-10 flex h-14 items-center justify-between border-b bg-background px-4">
           <h2 className="text-base font-semibold text-foreground">{title}</h2>
           <button type="button" onClick={onClose} className="flex size-8 items-center justify-center rounded-full bg-secondary" aria-label="Fechar">

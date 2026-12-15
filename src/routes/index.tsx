@@ -1,11 +1,13 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { ChevronRight, CreditCard, Leaf, PackageCheck, ShieldCheck, ShoppingBag, Star, Store, Truck } from "lucide-react";
+import { ArrowRight, ChevronRight, CreditCard, Leaf, Minus, Plus, ShieldCheck, ShoppingBag, Star, Sun, Truck } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
 
 import { BuySheet, CartSheet, Sheet, type CartItem } from "@/components/commerce-sheets";
 import { ProductGallery } from "@/components/product-gallery";
 import {
+  PACKAGES,
+  getOrderTotal,
   PRODUCT_DESCRIPTION,
   PRODUCT_NAME,
   REVIEWS,
@@ -66,7 +68,6 @@ function ProductPage() {
   const [cartItem, setCartItem] = useState<CartItem | null>(null);
   const [activeSheet, setActiveSheet] = useState<ActiveSheet>(null);
   const [showAllReviews, setShowAllReviews] = useState(false);
-  const [showFullDescription, setShowFullDescription] = useState(false);
   const [activeSection, setActiveSection] = useState<ProductSection>("visao-geral");
   const option = getPackage(selected);
   const cartCount = cartItem?.quantity ?? 0;
@@ -102,164 +103,49 @@ function ProductPage() {
   }
 
   return (
-    <div className="mx-auto min-h-screen max-w-[480px] bg-page-shell pb-24 shadow-page">
+    <div className="beauty-store">
+      <div className="announcement"><Truck size={14} /><span>Frete grátis para todo o Brasil</span><span className="announcement-detail">Cuidado com a pele, em cada detalhe.</span></div>
+      <header className="brand-header">
+        <a href="#visao-geral" className="brand-wordmark" aria-label="Bela Cosméticos — início">bela<span>COSMÉTICOS</span></a>
+        <nav aria-label="Navegação da loja" className="desktop-nav"><a href="#visao-geral">Proteção solar</a><a href="#descricao">Conheça a fórmula</a><a href="#avaliacoes">Avaliações</a></nav>
+        <button type="button" className="header-cart" onClick={() => setActiveSheet("cart")} aria-label={`Carrinho com ${cartCount} ${cartCount === 1 ? "item" : "itens"}`}><ShoppingBag size={20} /><span className="desktop-cart-label">Sua sacola</span><span className="cart-count">{cartCount}</span></button>
+      </header>
       <main>
-        <ProductGallery cartCount={cartCount} onBack={handleBack} onShare={handleShare} onCart={() => setActiveSheet("cart")} />
-
-        <nav className="sticky top-0 z-20 grid h-12 grid-cols-3 border-b bg-background" aria-label="Seções do produto">
-          {([
-            ["visao-geral", "Visão geral"],
-            ["avaliacoes", "Avaliações"],
-            ["descricao", "Descrição"],
-          ] as const).map(([id, label]) => (
-            <button
-              key={id}
-              type="button"
-              onClick={() => scrollToSection(id)}
-              className={`relative text-sm ${activeSection === id ? "font-semibold text-foreground after:absolute after:inset-x-7 after:bottom-0 after:h-0.5 after:bg-foreground" : "font-medium text-muted-foreground"}`}
-              aria-current={activeSection === id ? "location" : undefined}
-            >
-              {label}
-            </button>
-          ))}
-        </nav>
-
-        <section id="visao-geral" className="scroll-mt-14 bg-background px-4 pb-4 pt-3">
-          <div className="flex flex-wrap items-end gap-x-2 gap-y-1">
-            <p className="text-[28px] font-semibold leading-8 tracking-tight text-primary">{formatBRL(option.price)}</p>
-            {option.units > 1 && <span className="pb-0.5 text-xs text-muted-foreground">{option.label}</span>}
+        <div className="product-breadcrumb">Bela Cosméticos <ChevronRight size={12} /> Cuidado facial <ChevronRight size={12} /><span>Proteção solar</span></div>
+        <section id="visao-geral" className="product-hero">
+          <div className="hero-visual">
+            <div className="visual-heading"><span>O cuidado começa aqui.</span><span>HIDRABENE / FPS 70</span></div>
+            <ProductGallery cartCount={cartCount} onBack={handleBack} onShare={handleShare} onCart={() => setActiveSheet("cart")} />
+            <div className="visual-caption"><span>Proteção para a sua rotina.</span><span>50 g · Sem cor</span></div>
           </div>
-          <h1 className="mt-2 text-[16px] font-medium leading-[22px] text-foreground">{PRODUCT_NAME}</h1>
-          <button
-            type="button"
-            onClick={() => document.getElementById("avaliacoes")?.scrollIntoView({ behavior: "smooth" })}
-            className="mt-2 flex items-center gap-1.5 text-xs text-muted-foreground"
-            aria-label="Ir para avaliações do produto"
-          >
-            <span className="font-semibold text-foreground">4,8</span>
-            <span className="flex items-center gap-0.5 text-star" aria-label="4,8 de 5 estrelas">
-              {[0, 1, 2, 3, 4].map((star) => (
-                <Star key={star} className="size-3.5 fill-star" />
-              ))}
-            </span>
-            <span>1.035 avaliações</span>
-            <ChevronRight className="size-3.5" />
-          </button>
-        </section>
-
-        <section className="mt-2 bg-background px-4 py-3">
-          <button type="button" onClick={() => setActiveSheet("delivery")} className="flex w-full items-center gap-3 text-left">
-            <Truck className="size-5 shrink-0 text-success" />
-            <span className="min-w-0 flex-1">
-              <span className="block text-sm font-semibold text-success">Frete grátis</span>
-              <span className="mt-0.5 block text-xs text-muted-foreground">Entrega para todo o Brasil</span>
-            </span>
-            <ChevronRight className="size-4 text-muted-foreground" />
-          </button>
-          <div className="my-3 h-px bg-border" />
-          <div className="flex items-center justify-between text-xs text-muted-foreground">
-            <span className="flex items-center gap-1.5"><PackageCheck className="size-4 text-foreground" />Envio pela {STORE_NAME}</span>
-            <span className="flex items-center gap-1.5"><CreditCard className="size-4 text-foreground" />Pix</span>
+          <div className="product-story">
+            <p className="eyebrow">HIDRABENE · CUIDADO FACIAL</p>
+            <h1>Seu ritual de cuidado.<br /><em>Sua proteção diária.</em></h1>
+            <p className="product-full-name">{PRODUCT_NAME}</p>
+            <button type="button" className="rating-link" onClick={() => scrollToSection("avaliacoes")} aria-label="Ir para avaliações do produto"><Star size={14} className="fill-star text-star" /><strong>4,8</strong><span>1.035 avaliações do produto</span><ArrowRight size={14} /></button>
+            <p className="hero-intro">Proteção de amplo espectro, toque seco e acabamento matte. Uma fórmula com Niacinamida e Vitamina E que auxilia na uniformização do tom da pele.</p>
+            <div className="benefit-line"><span><Sun size={17} />FPS 70</span><span><Leaf size={17} />Oil free</span><span><ShieldCheck size={17} />Toque seco</span></div>
+            <div className="price-row"><p>{formatBRL(option.price)}</p><span>{option.label}<br />Pagamento com Pix</span></div>
+            <fieldset className="hero-kits"><legend>Escolha o seu kit <span>01 / SELEÇÃO</span></legend><div className="kit-grid" role="radiogroup" aria-label="Opções de pacote">
+              {PACKAGES.map((item) => <button key={item.id} type="button" role="radio" aria-checked={selected === item.id} onClick={() => setSelected(item.id)} className={`kit-option ${selected === item.id ? "selected" : ""}`}><span className="kit-number">{item.units.toString().padStart(2, "0")}<span className="kit-radio" /></span><span className="kit-name">{item.label}</span><strong>{formatBRL(item.price)}</strong><span className="kit-unit-price">{formatBRL(item.price / item.units)} / un.</span></button>)}
+            </div></fieldset>
+            <div className="hero-quantity"><span>Quantidade de pacotes</span><div className="quantity-control"><button type="button" aria-label="Diminuir quantidade" disabled={quantity <= 1} onClick={() => setQuantity(quantity - 1)}><Minus size={15} /></button><output aria-label="Quantidade de pacotes" aria-live="polite">{quantity}</output><button type="button" aria-label="Aumentar quantidade" onClick={() => setQuantity(quantity + 1)}><Plus size={15} /></button></div></div>
+            <div className="hero-actions"><button type="button" className="beauty-button primary-button" onClick={() => setActiveSheet("buy")}>Comprar agora <ArrowRight size={18} /></button><button type="button" className="beauty-button secondary-button" onClick={addToCart}><ShoppingBag size={17} />Adicionar ao carrinho</button></div>
+            <button type="button" className="delivery-note" onClick={() => setActiveSheet("delivery")}><Truck size={18} /><span><strong>Frete grátis</strong> · Envio pela Bela Cosméticos</span><ChevronRight size={15} /></button>
+            <p className="demo-note">Pix demonstrativo. Nenhuma cobrança será realizada.</p>
           </div>
         </section>
-
-        <section id="loja" className="mt-2 scroll-mt-4 bg-background px-4 py-4">
-          <div className="flex items-center gap-3">
-            <div className="flex size-12 shrink-0 items-center justify-center rounded-full bg-accent font-serif text-2xl font-semibold text-primary" aria-hidden="true">B</div>
-            <div className="min-w-0 flex-1">
-              <h2 className="truncate text-[15px] font-semibold">{STORE_NAME}</h2>
-              <p className="mt-0.5 text-xs text-muted-foreground">Cosméticos e cuidados com a pele</p>
-            </div>
-            <button type="button" onClick={() => toast.info(`${STORE_NAME}: este é o produto disponível na loja.`)} className="rounded-full border px-4 py-1.5 text-xs font-semibold text-foreground">
-              Ver loja
-            </button>
-          </div>
+        <nav className="editorial-nav" aria-label="Seções do produto">{([["visao-geral", "Visão geral"], ["descricao", "Descrição"], ["avaliacoes", "Avaliações"]] as const).map(([id, label]) => <button key={id} type="button" onClick={() => scrollToSection(id)} className={activeSection === id ? "active" : ""} aria-current={activeSection === id ? "location" : undefined}>{label}</button>)}<span>BELEZA EM CADA DETALHE</span></nav>
+        <section id="descricao" className="editorial-section">
+          <div className="editorial-image"><img src="https://hidrabene.com.br/cdn/shop/files/Facial70Clareador-05.jpg?v=1771959906" alt="Protetor Solar Facial Hidrabene FPS 70 sob o céu azul" width={800} height={1000} loading="lazy" /><span>UM ESSENCIAL DO SEU DIA.</span></div>
+          <div className="editorial-copy"><p className="eyebrow">ALÉM DA PROTEÇÃO</p><h2>Cuidado que faz parte<br /><em>da sua rotina.</em></h2><p>{PRODUCT_DESCRIPTION}</p><div className="ingredient-list"><div><span>01</span><div><h3>Niacinamida + Vitamina E</h3><p>Uma fórmula que auxilia na uniformização do tom da pele.</p></div></div><div><span>02</span><div><h3>Proteção de amplo espectro</h3><p>Contra UVA, UVB, luz visível, luz azul e infravermelho.</p></div></div><div><span>03</span><div><h3>Acabamento leve, toque seco</h3><p>Oil free, não comedogênico e com acabamento matte.</p></div></div></div></div>
         </section>
-
-        <section id="avaliacoes" className="mt-2 scroll-mt-14 bg-background px-4 py-4">
-          <div className="flex items-center justify-between">
-            <h2 className="text-base font-semibold">Avaliações dos clientes</h2>
-            <span className="flex items-center gap-1 text-sm font-semibold"><Star className="size-4 fill-star text-star" />4,8</span>
-          </div>
-          <div className="mt-4 divide-y divide-border">
-            {REVIEWS.slice(0, showAllReviews ? REVIEWS.length : 2).map((review) => (
-              <article key={review.name} className="py-3 first:pt-0 last:pb-0">
-                <div className="flex items-center gap-2">
-                  <span className="flex size-8 items-center justify-center rounded-full bg-secondary text-xs font-semibold">{review.name.charAt(0)}</span>
-                  <div>
-                    <h3 className="text-sm font-medium">{review.name}</h3>
-                    <p className="text-[11px] text-muted-foreground">Avaliação do produto</p>
-                  </div>
-                </div>
-                <p className="mt-2.5 text-sm leading-5 text-foreground">{review.text}</p>
-              </article>
-            ))}
-          </div>
-          <button type="button" onClick={() => setShowAllReviews((value) => !value)} className="mt-4 flex w-full items-center justify-center gap-1 border-t pt-3 text-sm font-medium text-foreground">
-            {showAllReviews ? "Mostrar menos" : "Ver todas as avaliações"}
-            <ChevronRight className={`size-4 transition-transform ${showAllReviews ? "-rotate-90" : "rotate-90"}`} />
-          </button>
-        </section>
-
-        <section id="descricao" className="mt-2 scroll-mt-14 bg-background px-4 py-4">
-          <h2 className="text-base font-semibold">Descrição do produto</h2>
-          <p className={`mt-3 text-sm leading-6 text-foreground ${showFullDescription ? "" : "line-clamp-4"}`}>{PRODUCT_DESCRIPTION}</p>
-          {showFullDescription && (
-            <ul className="mt-4 space-y-3 text-sm leading-5">
-              <li className="flex gap-2.5"><Leaf className="mt-0.5 size-4 shrink-0 text-success" /><span><strong>Niacinamida:</strong> hidrata, regenera e auxilia no clareamento de manchas.</span></li>
-              <li className="flex gap-2.5"><ShieldCheck className="mt-0.5 size-4 shrink-0 text-success" /><span><strong>Vitamina E:</strong> ação antioxidante que ajuda a prevenir o envelhecimento precoce.</span></li>
-              <li className="flex gap-2.5"><PackageCheck className="mt-0.5 size-4 shrink-0 text-success" /><span><strong>Toque seco e matte:</strong> rápida absorção, sem cor e sem obstruir os poros.</span></li>
-            </ul>
-          )}
-          <button type="button" onClick={() => setShowFullDescription((value) => !value)} className="mt-3 flex items-center gap-1 text-sm font-semibold text-primary">
-            {showFullDescription ? "Ver menos" : "Ver mais"}
-            <ChevronRight className={`size-4 transition-transform ${showFullDescription ? "-rotate-90" : "rotate-90"}`} />
-          </button>
-          <img src="https://hidrabene.com.br/cdn/shop/files/Facial70Clareador-05.jpg?v=1771959906" alt="Protetor Solar Facial Hidrabene FPS 70" className="mt-4 w-full rounded-lg object-cover" loading="lazy" />
-        </section>
-
-        <section className="mt-2 bg-background px-4 py-4">
-          <h2 className="mb-2 text-base font-semibold">Informações do produto</h2>
-          <dl className="divide-y divide-border text-sm">
-            {[
-              ["Marca", "Hidrabene"],
-              ["Fator de proteção solar", "FPS 70"],
-              ["Peso líquido", "50 g"],
-              ["Formato", "Creme"],
-              ["Tipo de pele", "Todos os tipos"],
-              ["Acabamento", "Toque seco e matte"],
-            ].map(([term, detail]) => (
-              <div key={term} className="grid grid-cols-[45%_55%] gap-3 py-3">
-                <dt className="text-muted-foreground">{term}</dt>
-                <dd className="font-medium text-foreground">{detail}</dd>
-              </div>
-            ))}
-          </dl>
-        </section>
-
-        <footer className="px-4 py-8 text-center">
-          <p className="font-serif text-lg font-semibold text-foreground">{STORE_NAME}</p>
-          <p className="mt-1 text-xs text-muted-foreground">© 2026 {STORE_NAME}</p>
-        </footer>
+        <section className="product-details"><div><p className="eyebrow">CONHEÇA SEU PRODUTO</p><h2>Os detalhes<br /><em>importam.</em></h2></div><dl>{[["Marca", "Hidrabene"], ["Proteção solar", "FPS 70"], ["Conteúdo", "50 g"], ["Formato", "Creme sem cor"], ["Tipo de pele", "Todos os tipos"], ["Acabamento", "Toque seco e matte"]].map(([term, detail]) => <div key={term}><dt>{term}</dt><dd>{detail}</dd></div>)}</dl></section>
+        <section id="avaliacoes" className="reviews-section"><div className="reviews-heading"><div><p className="eyebrow">EXPERIÊNCIAS REAIS</p><h2>Quem usa,<br /><em>conta.</em></h2></div><div className="review-score"><strong>4,8<span>/ 5</span></strong><div aria-label="4,8 de 5 estrelas">{[0,1,2,3,4].map(i => <Star key={i} size={15} className="fill-star text-star" />)}</div><p>1.035 avaliações do produto</p></div></div><div className="review-grid">{REVIEWS.slice(0, showAllReviews ? REVIEWS.length : 2).map(review => <article key={review.name}><span className="quote-mark" aria-hidden="true">“</span><p>{review.text}</p><div className="review-author"><span>{review.name.charAt(0)}</span><div><h3>{review.name}</h3><p>Avaliação do produto</p></div></div></article>)}</div><button type="button" className="text-link" onClick={() => setShowAllReviews(value => !value)}>{showAllReviews ? "Mostrar menos" : "Ver todas as avaliações"}<ArrowRight size={16} /></button></section>
+        <section id="loja" className="brand-story"><p className="eyebrow">BELA COSMÉTICOS</p><h2>A beleza está<br /><em>no cuidado.</em></h2><p>Cosméticos e cuidados com a pele.<br />Conheça o Hidrabene FPS 70 e escolha o kit para a sua rotina.</p><button type="button" className="text-link" onClick={() => scrollToSection("visao-geral")}>Escolher meu kit<ArrowRight size={17} /></button></section>
+        <footer className="beauty-footer"><p className="footer-wordmark">bela<span>COSMÉTICOS</span></p><p>© 2026 {STORE_NAME}</p><span>Frete grátis · Pix demonstrativo</span></footer>
       </main>
-
-      <nav className="fixed inset-x-0 bottom-0 z-30 mx-auto max-w-[480px] border-t bg-background safe-bottom" aria-label="Ações de compra">
-        <div className="flex h-16 items-center gap-2 px-3">
-          <button type="button" onClick={() => document.getElementById("loja")?.scrollIntoView({ behavior: "smooth" })} className="flex w-11 shrink-0 flex-col items-center gap-1 text-[10px] text-foreground">
-            <Store className="size-5" /><span>Loja</span>
-          </button>
-          <button type="button" onClick={() => setActiveSheet("cart")} className="relative flex w-11 shrink-0 flex-col items-center gap-1 text-[10px] text-foreground">
-            <ShoppingBag className="size-5" /><span>Carrinho</span>
-            {cartItem && <span className="absolute right-0 top-0 flex min-w-4 items-center justify-center rounded-full bg-primary px-1 text-[10px] font-bold leading-4 text-primary-foreground">{cartCount}</span>}
-          </button>
-          <button type="button" onClick={addToCart} className="ml-auto h-11 min-w-0 flex-1 rounded-full border border-primary px-2 text-xs font-semibold text-primary">
-            Adicionar
-          </button>
-          <button type="button" onClick={() => setActiveSheet("buy")} className="h-11 min-w-0 flex-[1.35] rounded-full bg-primary px-3 text-xs font-semibold text-primary-foreground">
-            Comprar agora
-          </button>
-        </div>
-      </nav>
+      <nav className="mobile-buy-bar safe-bottom" aria-label="Ações de compra"><button type="button" className="mobile-bag" onClick={() => setActiveSheet("cart")} aria-label="Abrir carrinho"><ShoppingBag size={21} />{cartCount > 0 && <span>{cartCount}</span>}</button><div className="mobile-total"><span>{quantity > 1 ? `${quantity} pacotes` : option.label}</span><strong>{formatBRL(getOrderTotal(selected, quantity))}</strong></div><button type="button" className="beauty-button primary-button" onClick={() => setActiveSheet("buy")}>Comprar<ArrowRight size={17} /></button></nav>
 
       {activeSheet === "buy" && (
         <BuySheet
